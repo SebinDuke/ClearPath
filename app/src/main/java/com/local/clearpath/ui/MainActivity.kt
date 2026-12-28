@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -85,7 +86,9 @@ class MainActivity : Activity() {
         ReminderScheduler.ensureChannel(this)
 
         handleOpenIntent(intent)
-        setContentView(buildRootLayout())
+        val root = buildRootLayout()
+        setContentView(root)
+        root.requestApplyInsets()
         renderCurrentView()
         ReminderScheduler.syncUpcomingReminders(this)
     }
@@ -115,11 +118,14 @@ class MainActivity : Activity() {
         }
 
         // Top app bar
+        val topBarPadH = (14 * dp).toInt()
+        val topBarPadTop = (10 * dp).toInt()
+        val topBarPadBottom = (8 * dp).toInt()
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(theme.surface)
-            setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
+            setPadding(topBarPadH, topBarPadTop, topBarPadH, topBarPadBottom)
         }
         val appTitle = TextView(this).apply {
             text = "ClearPath"
@@ -379,6 +385,32 @@ class MainActivity : Activity() {
         contentContainer.addView(monthContainer)
 
         root.addView(contentContainer)
+        root.setOnApplyWindowInsetsListener { _, insets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val barInsets = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+                )
+                topBar.setPadding(
+                    topBarPadH,
+                    topBarPadTop + barInsets.top,
+                    topBarPadH,
+                    topBarPadBottom
+                )
+                root.setPadding(barInsets.left, 0, barInsets.right, barInsets.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                val left = insets.systemWindowInsetLeft
+                @Suppress("DEPRECATION")
+                val top = insets.systemWindowInsetTop
+                @Suppress("DEPRECATION")
+                val right = insets.systemWindowInsetRight
+                @Suppress("DEPRECATION")
+                val bottom = insets.systemWindowInsetBottom
+                topBar.setPadding(topBarPadH, topBarPadTop + top, topBarPadH, topBarPadBottom)
+                root.setPadding(left, 0, right, bottom)
+            }
+            insets
+        }
         return root
     }
 
