@@ -49,9 +49,10 @@ class MainActivity : Activity() {
     private lateinit var tabWeek: TextView
     private lateinit var tabMonth: TextView
 
-    private var lastSummary: PeriodSummary = PeriodSummary(0, 0, 0, 0, 0)
+    private var lastSummary: PeriodSummary = PeriodSummary(0, 0, 0, 0, 0, 0)
     private lateinit var statTotalVal: TextView
     private lateinit var statCompletedVal: TextView
+    private lateinit var statNotDoneVal: TextView
     private lateinit var statRescheduledVal: TextView
     private lateinit var statPercentVal: TextView
 
@@ -223,11 +224,11 @@ class MainActivity : Activity() {
         tabBar.addView(tabShell)
         root.addView(tabBar)
 
-        // 4-Metric Summary Card (No of tasks, Completed incl. Won't Do, Rescheduled, Completed %)
+        // 5-Metric Summary Card (Tasks, Done*, Not Done, Resched., Done %)
         val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(theme.surface)
-            setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt())
+            setPadding((6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt(), (10 * dp).toInt())
             setOnClickListener {
                 val s = lastSummary
                 val msg = buildString {
@@ -235,6 +236,7 @@ class MainActivity : Activity() {
                     appendLine("Completed (Done + Won't Do): ${s.completedCount}")
                     appendLine("  • Done: ${s.doneCount}")
                     appendLine("  • Won't Do: ${s.wontDoCount}")
+                    appendLine("Not Done: ${s.notDoneCount}")
                     appendLine("Rescheduled: ${s.rescheduledCount}")
                     appendLine("Pending: ${s.pendingCount}")
                     append("Completed %: ${s.completedPercent}%")
@@ -247,17 +249,20 @@ class MainActivity : Activity() {
             }
         }
         val (c1, v1) = makeStatCell("Tasks")
-        val (c2, v2) = makeStatCell("Completed*")
-        val (c3, v3) = makeStatCell("Resched.")
-        val (c4, v4) = makeStatCell("Done %")
+        val (c2, v2) = makeStatCell("Done*")
+        val (c3, v3) = makeStatCell("Not Done")
+        val (c4, v4) = makeStatCell("Resched.")
+        val (c5, v5) = makeStatCell("Done %")
         statTotalVal = v1
         statCompletedVal = v2
-        statRescheduledVal = v3
-        statPercentVal = v4
+        statNotDoneVal = v3
+        statRescheduledVal = v4
+        statPercentVal = v5
         summaryCard.addView(c1)
         summaryCard.addView(c2)
         summaryCard.addView(c3)
         summaryCard.addView(c4)
+        summaryCard.addView(c5)
         root.addView(summaryCard)
 
         // Hairline divider
@@ -595,6 +600,7 @@ class MainActivity : Activity() {
         lastSummary = s
         statTotalVal.text = s.totalTasks.toString()
         statCompletedVal.text = s.completedCount.toString()
+        statNotDoneVal.text = s.notDoneCount.toString()
         statRescheduledVal.text = s.rescheduledCount.toString()
         statPercentVal.text = "${s.completedPercent}%"
     }

@@ -211,12 +211,14 @@ object RecurrenceEngine {
     fun computeSummary(tasks: List<TaskInstance>): PeriodSummary {
         var done = 0
         var wontDo = 0
+        var notDone = 0
         var rescheduled = 0
         var pending = 0
         for (t in tasks) {
             when (t.status) {
                 TaskStatus.DONE -> done++
                 TaskStatus.WONT_DO -> wontDo++
+                TaskStatus.NOT_DONE -> notDone++
                 TaskStatus.RESCHEDULED -> rescheduled++
                 TaskStatus.PENDING -> pending++
             }
@@ -225,6 +227,7 @@ object RecurrenceEngine {
             totalTasks = tasks.size,
             doneCount = done,
             wontDoCount = wontDo,
+            notDoneCount = notDone,
             rescheduledCount = rescheduled,
             pendingCount = pending
         )

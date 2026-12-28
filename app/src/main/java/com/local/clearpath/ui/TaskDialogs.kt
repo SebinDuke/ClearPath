@@ -174,10 +174,15 @@ object TaskDialogs {
         })
 
         if (task.isLocked) {
+            val lockMsg = if (task.status == TaskStatus.NOT_DONE) {
+                "Status locked — this task was marked Not Done."
+            } else {
+                "Status locked — this task was rescheduled to a new slot."
+            }
             root.addView(
                 makeMetaText(
                     context,
-                    "Status locked — this task was rescheduled to a new slot.",
+                    lockMsg,
                     theme.textSecondary,
                     dp,
                     topMarginDp = 2
@@ -204,6 +209,15 @@ object TaskDialogs {
             if (task.status != TaskStatus.WONT_DO) {
                 statusRow.addView(makeActionButton(context, "Won't Do", 0xFF64748B.toInt(), Color.WHITE, dp) {
                     val res = repo.updateTaskStatus(task.ruleId, task.occurrenceDate, TaskStatus.WONT_DO)
+                    handleSimpleResult(context, res) {
+                        dialogRef?.dismiss()
+                        onChanged(true)
+                    }
+                })
+            }
+            if (task.status != TaskStatus.NOT_DONE) {
+                statusRow.addView(makeActionButton(context, "Not Done", 0xFFDC2626.toInt(), Color.WHITE, dp) {
+                    val res = repo.updateTaskStatus(task.ruleId, task.occurrenceDate, TaskStatus.NOT_DONE)
                     handleSimpleResult(context, res) {
                         dialogRef?.dismiss()
                         onChanged(true)
@@ -911,6 +925,7 @@ object TaskDialogs {
         TaskStatus.PENDING -> theme.accent
         TaskStatus.DONE -> 0xFF16A34A.toInt()
         TaskStatus.WONT_DO -> 0xFF64748B.toInt()
+        TaskStatus.NOT_DONE -> 0xFFDC2626.toInt()
         TaskStatus.RESCHEDULED -> 0xFFD97706.toInt()
     }
 

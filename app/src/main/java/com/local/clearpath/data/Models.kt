@@ -8,7 +8,10 @@ enum class TaskStatus(val dbValue: String, val label: String) {
     PENDING("PENDING", "Pending"),
     DONE("DONE", "Done"),
     WONT_DO("WONT_DO", "Won't Do"),
+    NOT_DONE("NOT_DONE", "Not Done"),
     RESCHEDULED("RESCHEDULED", "Rescheduled");
+
+    val isLocked: Boolean get() = this == RESCHEDULED || this == NOT_DONE
 
     companion object {
         fun fromDb(value: String): TaskStatus =
@@ -94,7 +97,7 @@ data class TaskInstance(
     val nextRuleId: Long?
 ) {
     val isRecurring: Boolean get() = recurrenceType != RecurrenceType.NONE
-    val isLocked: Boolean get() = status == TaskStatus.RESCHEDULED
+    val isLocked: Boolean get() = status.isLocked
 
     val startDateTime: LocalDateTime
         get() = LocalDateTime.of(startDate, LocalTime.of(startMinute / 60, startMinute % 60))
@@ -125,6 +128,7 @@ data class PeriodSummary(
     val totalTasks: Int,
     val doneCount: Int,
     val wontDoCount: Int,
+    val notDoneCount: Int,
     val rescheduledCount: Int,
     val pendingCount: Int
 ) {

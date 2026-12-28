@@ -83,6 +83,7 @@ internal object TimelineLayoutHelper {
     fun statusPrefix(status: TaskStatus): String = when (status) {
         TaskStatus.DONE -> "✓ "
         TaskStatus.WONT_DO -> "✕ "
+        TaskStatus.NOT_DONE -> "⊘ "
         TaskStatus.RESCHEDULED -> "↻ "
         TaskStatus.PENDING -> ""
     }
@@ -245,17 +246,18 @@ class DayTimelineView(
             p.rect.set(left, top, right, bottom)
 
             val swatch = ClearPathPalette.get(t.colorIndex)
-            val isMuted = t.status == TaskStatus.WONT_DO || t.status == TaskStatus.RESCHEDULED
+            val isMuted = t.status == TaskStatus.WONT_DO || t.status == TaskStatus.NOT_DONE || t.status == TaskStatus.RESCHEDULED
             val fillAlpha = when (t.status) {
                 TaskStatus.PENDING -> 242
                 TaskStatus.DONE -> 185
                 TaskStatus.WONT_DO -> 90
+                TaskStatus.NOT_DONE -> 65
                 TaskStatus.RESCHEDULED -> 65
             }
             blockFillPaint.color = TimelineLayoutHelper.withAlpha(swatch.fillColor, fillAlpha)
             canvas.drawRoundRect(p.rect, corner, corner, blockFillPaint)
 
-            val borderPaint = if (t.status == TaskStatus.RESCHEDULED) dashedBorderPaint else blockBorderPaint
+            val borderPaint = if (t.status == TaskStatus.RESCHEDULED || t.status == TaskStatus.NOT_DONE) dashedBorderPaint else blockBorderPaint
             borderPaint.color = swatch.borderColor
             canvas.drawRoundRect(p.rect, corner, corner, borderPaint)
 

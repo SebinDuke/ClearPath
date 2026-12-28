@@ -164,17 +164,18 @@ class WeekTimelineView(
                 p.rect.set(left, top, right, bottom)
 
                 val swatch = ClearPathPalette.get(t.colorIndex)
-                val isMuted = t.status == TaskStatus.WONT_DO || t.status == TaskStatus.RESCHEDULED
+                val isMuted = t.status == TaskStatus.WONT_DO || t.status == TaskStatus.NOT_DONE || t.status == TaskStatus.RESCHEDULED
                 val fillAlpha = when (t.status) {
                     TaskStatus.PENDING -> 240
                     TaskStatus.DONE -> 175
                     TaskStatus.WONT_DO -> 85
+                    TaskStatus.NOT_DONE -> 60
                     TaskStatus.RESCHEDULED -> 60
                 }
                 fillPaint.color = TimelineLayoutHelper.withAlpha(swatch.fillColor, fillAlpha)
                 canvas.drawRoundRect(p.rect, corner, corner, fillPaint)
 
-                val bp = if (t.status == TaskStatus.RESCHEDULED) dashedPaint else borderPaint
+                val bp = if (t.status == TaskStatus.RESCHEDULED || t.status == TaskStatus.NOT_DONE) dashedPaint else borderPaint
                 bp.color = swatch.borderColor
                 canvas.drawRoundRect(p.rect, corner, corner, bp)
 

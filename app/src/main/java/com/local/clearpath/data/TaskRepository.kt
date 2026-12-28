@@ -164,6 +164,9 @@ class TaskRepository(context: Context) {
             if (existing?.status == TaskStatus.RESCHEDULED) {
                 return SaveResult.Error("This task was rescheduled and its status is locked.")
             }
+            if (existing?.status == TaskStatus.NOT_DONE) {
+                return SaveResult.Error("This task was marked Not Done and its status is locked.")
+            }
             val now = System.currentTimeMillis()
             if (existing == null) {
                 val values = ContentValues().apply {
@@ -207,6 +210,9 @@ class TaskRepository(context: Context) {
     ): SaveResult<Long> {
         if (instance.status == TaskStatus.RESCHEDULED) {
             return SaveResult.Error("This task has already been rescheduled.")
+        }
+        if (instance.status == TaskStatus.NOT_DONE) {
+            return SaveResult.Error("Not Done tasks are locked and cannot be rescheduled.")
         }
         val newDraft = TaskDraft(
             title = instance.title,
@@ -292,8 +298,13 @@ class TaskRepository(context: Context) {
         instance: TaskInstance,
         draft: TaskDraft
     ): SaveResult<Unit> {
-        if (instance.status == TaskStatus.RESCHEDULED) {
-            return SaveResult.Error("Rescheduled tasks cannot be edited.")
+        if (instance.isLocked) {
+            val msg = if (instance.status == TaskStatus.NOT_DONE) {
+                "Not Done tasks cannot be edited."
+            } else {
+                "Rescheduled tasks cannot be edited."
+            }
+            return SaveResult.Error(msg)
         }
         val toValidate = if (instance.isRecurring) {
             draft.copy(recurrenceType = RecurrenceType.NONE, endDate = null)
@@ -435,8 +446,13 @@ class TaskRepository(context: Context) {
     }
 
     fun deleteSingleOccurrence(instance: TaskInstance): SaveResult<Unit> {
-        if (instance.status == TaskStatus.RESCHEDULED) {
-            return SaveResult.Error("Rescheduled tasks are kept as locked history.")
+        if (instance.isLocked) {
+            val msg = if (instance.status == TaskStatus.NOT_DONE) {
+                "Not Done tasks are kept as locked history."
+            } else {
+                "Rescheduled tasks are kept as locked history."
+            }
+            return SaveResult.Error(msg)
         }
         val db = dbHelper.writableDatabase
         db.beginTransaction()

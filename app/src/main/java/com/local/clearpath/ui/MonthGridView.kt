@@ -158,7 +158,7 @@ class MonthGridView(
                     for (i in 0 until minOf(maxBars, dayTasks.size)) {
                         val t = dayTasks[i]
                         val swatch = ClearPathPalette.get(t.colorIndex)
-                        val alpha = if (t.status == TaskStatus.RESCHEDULED || t.status == TaskStatus.WONT_DO) 105 else 240
+                        val alpha = if (t.status == TaskStatus.RESCHEDULED || t.status == TaskStatus.WONT_DO || t.status == TaskStatus.NOT_DONE) 105 else 240
                         barPaint.color = TimelineLayoutHelper.withAlpha(swatch.fillColor, alpha)
                         tmpRect.set(left + 4f * dp, barY, right - 4f * dp, barY + barH)
                         canvas.drawRoundRect(tmpRect, 2.5f * dp, 2.5f * dp, barPaint)

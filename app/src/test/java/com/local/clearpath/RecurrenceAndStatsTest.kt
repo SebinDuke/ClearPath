@@ -205,18 +205,30 @@ class RecurrenceAndStatsTest {
             listOf(
                 task(TaskStatus.DONE),
                 task(TaskStatus.WONT_DO),
+                task(TaskStatus.NOT_DONE),
                 task(TaskStatus.RESCHEDULED),
                 task(TaskStatus.PENDING)
             )
         )
-        assertEquals(4, summary.totalTasks)
+        assertEquals(5, summary.totalTasks)
         assertEquals(2, summary.completedCount) // DONE + WONT_DO
+        assertEquals(1, summary.notDoneCount)
         assertEquals(1, summary.rescheduledCount)
         assertEquals(1, summary.pendingCount)
-        assertEquals(50, summary.completedPercent)
+        assertEquals(40, summary.completedPercent)
 
         val empty = RecurrenceEngine.computeSummary(emptyList())
         assertEquals(0, empty.totalTasks)
+        assertEquals(0, empty.notDoneCount)
         assertEquals(0, empty.completedPercent)
+    }
+
+    @Test
+    fun notDoneAndRescheduledAreLocked() {
+        assertTrue(TaskStatus.NOT_DONE.isLocked)
+        assertTrue(TaskStatus.RESCHEDULED.isLocked)
+        assertFalse(TaskStatus.PENDING.isLocked)
+        assertFalse(TaskStatus.DONE.isLocked)
+        assertFalse(TaskStatus.WONT_DO.isLocked)
     }
 }
